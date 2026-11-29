@@ -2,10 +2,6 @@
 
 color2k is a small JavaScript library for working with CSS colors. It parses and converts them, lightens, darkens and mixes them, and checks WCAG contrast. It is 2.5 kB minified and gzipped, with no dependencies, because it does less on purpose.
 
-```
-npm i color2k
-```
-
 <p align="center">
   <a href="https://color2k.com">
     <img src="https://raw.githubusercontent.com/ricokahler/color2k/main/docs/readme/banner.svg" alt="color2k. Fully dynamic colors in 2.5 kB. A palette computed by color2k drifts around the color wheel." width="100%" />
@@ -32,6 +28,49 @@ npm i color2k
   <a href="https://color2k.com">color2k.com</a> ·
   <a href="https://color2k.com/llms.txt">llms.txt</a>
 </p>
+
+## Quickstart
+
+```
+npm i color2k
+```
+
+```js
+import { darken, readableColor, toHex } from 'color2k';
+
+const hover = toHex(darken('rebeccapurple', 0.1)); // '#4d2673'
+readableColor(hover); // '#fff'
+```
+
+Colors go in as CSS strings. Amounts are decimals from 0 to 1. [Try the live color demos](https://color2k.com/#darken).
+
+color2k ships ES modules, CommonJS and a UMD build, so it works without a bundler too.
+
+In Node.js with `require`:
+
+```js
+const { darken } = require('color2k');
+
+darken('white', 0.1); // 'hsla(0, 0%, 90%, 1)'
+```
+
+In the browser as a module:
+
+```html
+<script type="module">
+  import { darken } from 'https://esm.sh/color2k';
+</script>
+```
+
+Or as a global named `color2k`:
+
+```html
+<script src="https://unpkg.com/color2k"></script>
+```
+
+### Browser and Node support
+
+The CommonJS build runs on Node 6, and CI runs it there on every change. The ES module and UMD builds are written in ES2015 syntax, so they load in any browser that understands ES2015 without a compile step. TypeScript types ship in the package.
 
 ## Why color2k
 
@@ -111,51 +150,6 @@ transparentize('#0d6efd', 0.5); // 'rgba(13, 110, 253, 0.5)'
 ```
 
 Both of them return hex for a solid color. color2k returns `hsla()` and `rgba()` strings, so wrap a result in `toHex` when you need hex. HSL results are rounded to whole percents, so that hex can sit one step away from theirs in a channel.
-
-## Quickstart
-
-```
-npm i color2k
-```
-
-```js
-import { darken, mix, readableColor, toHex } from 'color2k';
-
-darken('rebeccapurple', 0.1); // 'hsla(270, 50%, 30%, 1)'
-mix('gold', 'tomato', 0.5); // 'rgba(255, 157, 36, 1)'
-readableColor('gold'); // '#000'
-toHex('rgb(102, 51, 153)'); // '#663399'
-```
-
-Colors go in as CSS strings. Amounts are decimals from 0 to 1.
-
-color2k ships ES modules, CommonJS and a UMD build, so it works without a bundler too.
-
-In Node.js with `require`:
-
-```js
-const { darken } = require('color2k');
-
-darken('white', 0.1); // 'hsla(0, 0%, 90%, 1)'
-```
-
-In the browser as a module:
-
-```html
-<script type="module">
-  import { darken } from 'https://esm.sh/color2k';
-</script>
-```
-
-Or as a global named `color2k`:
-
-```html
-<script src="https://unpkg.com/color2k"></script>
-```
-
-### Browser and Node support
-
-The CommonJS build runs on Node 6, and CI runs it there on every change. The ES module and UMD builds are written in ES2015 syntax, so they load in any browser that understands ES2015 without a compile step. TypeScript types ship in the package.
 
 ## Recipes
 

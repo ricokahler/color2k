@@ -1,26 +1,21 @@
-import babelParser from '@babel/eslint-parser';
 import js from '@eslint/js';
+import typescriptPlugin from '@typescript-eslint/eslint-plugin';
+import typescriptParser from '@typescript-eslint/parser';
 
 export default [
   js.configs.recommended,
   {
-    files: ['src/**/*.{js,ts}'],
+    files: ['src/**/*.ts'],
+    plugins: { '@typescript-eslint': typescriptPlugin },
     languageOptions: {
       ecmaVersion: 2021,
       sourceType: 'module',
-      parser: babelParser,
-      parserOptions: {
-        babelOptions: {
-          presets: [
-            ['@babel/preset-env', { targets: { node: 'current' } }],
-            '@babel/preset-typescript',
-          ],
-        },
-        requireConfigFile: false,
-      },
+      parser: typescriptParser,
     },
     rules: {
       'no-undef': 'off',
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': 'error',
     },
   },
 ];
