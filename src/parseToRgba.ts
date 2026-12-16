@@ -11,8 +11,8 @@ import ColorError from './ColorError';
  * This is a lenient parser, not a validator. Most strings in none of these
  * forms throw a `ColorError`, but not all: color names are matched by hash,
  * so about 3% of made-up, letters-only names are read as some color instead.
- * The numbers in `rgb()` and the alpha value are returned as written, without
- * clamping: `rgb(999, 0, 0)` gives `[999, 0, 0, 1]`.
+ * Alpha percentages are divided by 100. RGB and alpha values are not
+ * clamped: `rgb(999, 0, 0)` gives `[999, 0, 0, 1]`.
  *
  * ```js
  * parseToRgba('rgba(255, 0, 0, 0.5)'); // [255, 0, 0, 0.5]
@@ -70,16 +70,16 @@ function parseToRgba(color: string): [number, number, number, number] {
     const arr = Array.from(rgbaMatch).slice(1);
     return [
       ...arr.slice(0, 3).map((x) => parseInt(x, 10)),
-      parseFloat(arr[3] || '1'),
+      parseAlpha(arr[3]),
     ] as [number, number, number, number];
   }
 
   const hslaMatch = hslaRegex.exec(input);
   if (hslaMatch) {
-    const [h, s, l, a] = Array.from(hslaMatch).slice(1).map(parseFloat);
+    const [h, s, l] = Array.from(hslaMatch).slice(1, 4).map(parseFloat);
     if (guard(0, 100, s) !== s) throw new ColorError(color);
     if (guard(0, 100, l) !== l) throw new ColorError(color);
-    return [...hslToRgb(h, s, l), Number.isNaN(a) ? 1 : a] as [
+    return [...hslToRgb(h, s, l), parseAlpha(hslaMatch[4])] as [
       number,
       number,
       number,
@@ -118,11 +118,11 @@ const rgbaRegex = new RegExp(
   `^rgba?\\(\\s*(\\d+)\\s*${r(
     ',\\s*(\\d+)\\s*',
     2
-  )}(?:,\\s*(\\d+\\.?\\d*|\\.\\d+))?\\s*\\)$`,
+  )}(?:,\\s*((?:\\d+\\.?\\d*|\\.\\d+)%?))?\\s*\\)$`,
   'i'
 );
 const hslaRegex =
-  /^hsla?\(\s*(\d+\.?\d*|\.\d+)\s*,\s*(\d+\.?\d*|\.\d+)%\s*,\s*(\d+\.?\d*|\.\d+)%(?:\s*,\s*(\d+\.?\d*|\.\d+))?\s*\)$/i;
+  /^hsla?\(\s*(\d+\.?\d*|\.\d+)\s*,\s*(\d+\.?\d*|\.\d+)%\s*,\s*(\d+\.?\d*|\.\d+)%(?:\s*,\s*((?:\d+\.?\d*|\.\d+)%?))?\s*\)$/i;
 const namedColorRegex = /^[a-z]+$/i;
 
 const roundColor = (color: number): number => {
@@ -180,5 +180,9 @@ const hslToRgb = (
     number
   ];
 };
+
+function parseAlpha(value = '1'): number {
+  return parseFloat(value) / (value.endsWith('%') ? 100 : 1);
+}
 
 export default parseToRgba;

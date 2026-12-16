@@ -84,19 +84,19 @@ You have a brand color. You need its hover state, a faded version for the focus 
 ### What it costs
 
 <!-- SIZES-START -->
-All 25 exports together are **2.48 kB**, minified and gzipped. Import one and this is what lands in your bundle:
+All 25 exports together are **2.51 kB**, minified and gzipped. Import one and this is what lands in your bundle:
 
 | Import | Alone | Import | Alone | Import | Alone |
 | --- | --- | --- | --- | --- | --- |
-| `getScale` | 1.70 kB | `mix` | 1.63 kB | `transparentize` | 1.53 kB |
-| `complement` | 1.69 kB | `getContrast` | 1.58 kB | `toRgba` | 1.52 kB |
-| `lighten` | 1.68 kB | `invert` | 1.58 kB | `parseToRgba` | 1.46 kB |
-| `saturate` | 1.68 kB | `parseToHsla` | 1.58 kB | `hsla` | 312 B |
-| `desaturate` | 1.67 kB | `readableColor` | 1.58 kB | `rgba` | 283 B |
-| `adjustHue` | 1.67 kB | `readableColorIsBlack` | 1.57 kB | `ColorError` | 249 B |
-| `darken` | 1.67 kB | `getLuminance` | 1.55 kB | `guard` | 227 B |
-| `toHsla` | 1.66 kB | `opacify` | 1.54 kB |  |  |
-| `hasBadContrast` | 1.65 kB | `toHex` | 1.54 kB |  |  |
+| `getScale` | 1.73 kB | `mix` | 1.66 kB | `transparentize` | 1.56 kB |
+| `complement` | 1.71 kB | `invert` | 1.61 kB | `toRgba` | 1.55 kB |
+| `saturate` | 1.71 kB | `parseToHsla` | 1.61 kB | `parseToRgba` | 1.49 kB |
+| `lighten` | 1.71 kB | `getContrast` | 1.61 kB | `hsla` | 318 B |
+| `adjustHue` | 1.70 kB | `readableColor` | 1.61 kB | `rgba` | 288 B |
+| `desaturate` | 1.70 kB | `readableColorIsBlack` | 1.60 kB | `ColorError` | 254 B |
+| `darken` | 1.70 kB | `getLuminance` | 1.58 kB | `guard` | 233 B |
+| `toHsla` | 1.69 kB | `opacify` | 1.57 kB |  |  |
+| `hasBadContrast` | 1.67 kB | `toHex` | 1.57 kB |  |  |
 
 The parser is about 1.5 kB and nearly every function needs it. So the first import costs the most, and each one after it adds very little. `scripts/sizes.js` measures these with Rollup, Terser and gzip, and CI fails if they change without the table.
 <!-- SIZES-END -->
@@ -782,7 +782,7 @@ Both are built from this README and the JSDoc in `src`. The same JSDoc ships in 
 
 ## How it stays small
 
-color2k is boring on purpose. Each function takes a string and returns a string. There is nothing to configure and nothing to chain. The one clever thing in here is the packed table of color names, which costs 561 bytes. The rest is plain code written with care, so you can drop it into anything.
+color2k is boring on purpose. Each function takes a string and returns a string. There is nothing to configure and nothing to chain. The one clever thing in here is the packed table of color names, which costs 562 bytes. The rest is plain code written with care, so you can drop it into anything.
 
 - **It does less.** color2k has the color functions apps use every day, in sRGB, and stops there.
 - **Two output formats.** Results come back as `rgba()` or `hsla()` strings, which every browser reads, and `toHex` covers the rest. That skips the code other libraries spend on optional alpha channels and extra color models.
@@ -1326,8 +1326,8 @@ Reads hex (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), comma-separated
 This is a lenient parser, not a validator. Most strings in none of these
 forms throw a `ColorError`, but not all: color names are matched by hash,
 so about 3% of made-up, letters-only names are read as some color instead.
-The numbers in `rgb()` and the alpha value are returned as written, without
-clamping: `rgb(999, 0, 0)` gives `[999, 0, 0, 1]`.
+Alpha percentages are divided by 100. RGB and alpha values are not
+clamped: `rgb(999, 0, 0)` gives `[999, 0, 0, 1]`.
 
 ```js
 parseToRgba('rgba(255, 0, 0, 0.5)'); // [255, 0, 0, 0.5]

@@ -360,6 +360,15 @@ describe('parseToRgb', () => {
     `);
   });
 
+  it.each([
+    ['rgba(255, 255, 255, 20%)', [255, 255, 255, 0.2]],
+    ['rgb(1, 2, 3, 12.5%)', [1, 2, 3, 0.125]],
+    ['hsla(120, 100%, 50%, 0%)', [0, 255, 0, 0]],
+    ['hsl(240, 100%, 50%, 150%)', [0, 0, 255, 1.5]],
+  ])('parses percentage alpha in %s', (color, channels) => {
+    expect(parseToRgba(color)).toEqual(channels);
+  });
+
   it('throws an error if an invalid color string is provided', () => {
     expect(() => {
       parseToRgba('(174,67,255)');
@@ -422,6 +431,8 @@ describe('malformed numbers', () => {
     'rgba(1, 2, 3, 0.5.5)',
     'rgba(1, 2, 3, ..5)',
     'rgba(1, 2, 3, )',
+    'rgba(1, 2, 3, 25%%)',
+    'hsla(0, 50%, 50%, 20 %)',
     'hsla(0, 50%, 50%, .)',
     'hsla(., 50%, 50%)',
     'hsla(0, .%, 50%)',
