@@ -5,14 +5,13 @@ import hsla from './hsla';
  * Rotates a color's hue by the given number of degrees and returns the result
  * as an `hsla` string.
  *
- * A hue past 360 wraps around the color wheel. A hue below 0 does not: when
- * the color's own hue plus `degrees` is negative, the result has a negative
- * hue. `adjustHue('red', -120)` returns `hsla(-120, 100%, 50%, 1)`, which
- * browsers understand but color2k cannot parse again. `adjustHue('blue', -120)`
- * is fine, because blue's hue is 240.
+ * The hue wraps around the color wheel in either direction. Since v2.2.0,
+ * a negative result wraps into the same range as a positive one, so you
+ * can pass the returned string back into color2k.
  *
  * ```js
  * adjustHue('red', 180); // 'hsla(180, 100%, 50%, 1)'
+ * adjustHue('red', -120); // 'hsla(240, 100%, 50%, 1)'
  * ```
  *
  * @param color The input color.

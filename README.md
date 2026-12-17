@@ -738,7 +738,7 @@ Whitespace around a color is ignored. A string in none of these forms throws a `
 | Hex string | `toHex` |
 | `'#000'` or `'#fff'` | `readableColor` |
 
-When the input is a well-formed color, you can pass these strings back in, so wrap one in `toHex`, `toRgba` or `toHsla` to get the format you want. There is one exception, under [Known edges](#known-edges): an `adjustHue` result with a negative hue. The other functions return numbers, tuples or booleans.
+When the input is a well-formed color, you can pass these strings back in, so wrap one in `toHex`, `toRgba` or `toHsla` to get the format you want. The other functions return numbers, tuples or booleans.
 
 Not supported yet:
 
@@ -749,7 +749,6 @@ Not supported yet:
 ### Known edges
 
 - `hsla()` output is rounded to whole degrees and percents, so a trip to HSL and back can move a channel by a step or two. `toHex(lighten('#ffb537', 0))` is `#ffb638`. Keep the original string when you need the exact color back.
-- `adjustHue` does not wrap a hue that goes below 0. When the color's own hue plus the degrees is negative, the result has a negative hue: `adjustHue('red', -120)` is `hsla(-120, 100%, 50%, 1)`. Browsers accept that, but color2k throws a `ColorError` if you pass it back in. `adjustHue('blue', -120)` is fine, because blue's hue is 240. This is a known bug. Until it is fixed, add 360 to a negative angle: `adjustHue('red', 240)`.
 - Out-of-range numbers are not clamped on the way in. `rgb(999, 0, 0)` parses as written, and `getContrast` or `getLuminance` on it return numbers outside their normal range.
 - Contrast functions ignore alpha. Flatten a see-through color onto its background first, as the `accessible` recipe does.
 - An alpha that is not a number throws. `toRgba('rgba(1, 2, 3, .)')` throws a `ColorError`.
@@ -776,7 +775,7 @@ Both are built from this README and the JSDoc in `src`. The same JSDoc ships in 
 - A string color2k can't parse throws a `ColorError`. Space-separated `rgb(0 0 0 / 50%)`, percentage alpha, `oklch()`, `lab()` and `color()` are not supported.
 - Parsing is loose and is not validation: `rgb(999, 0, 0)` is accepted as written and not clamped, and about 3% of made-up color names parse as some color. Validate user input yourself before passing it in (`CSS.supports` is not equivalent: it accepts forms color2k rejects).
 - `getContrast`, `hasBadContrast` and `readableColor` ignore alpha. Flatten a see-through color onto its background before measuring.
-- `adjustHue` does not wrap hues below 0. If the color's hue plus the degrees is negative (`adjustHue('red', -120)`), the result is `hsla(-120, ...)`, which color2k throws on if you pass it back in (a known bug). Add 360 to a negative angle to avoid it.
+- Since v2.2.0, `adjustHue` wraps in both directions. `adjustHue('red', -120)` returns `hsla(240, 100%, 50%, 1)`.
 - sRGB only. There are no CMYK, LAB or wide-gamut conversions.
 <!-- AGENT-NOTES-END -->
 
@@ -864,14 +863,13 @@ function adjustHue(color: string, degrees: number): string
 Rotates a color's hue by the given number of degrees and returns the result
 as an `hsla` string.
 
-A hue past 360 wraps around the color wheel. A hue below 0 does not: when
-the color's own hue plus `degrees` is negative, the result has a negative
-hue. `adjustHue('red', -120)` returns `hsla(-120, 100%, 50%, 1)`, which
-browsers understand but color2k cannot parse again. `adjustHue('blue', -120)`
-is fine, because blue's hue is 240.
+The hue wraps around the color wheel in either direction. Since v2.2.0,
+a negative result wraps into the same range as a positive one, so you
+can pass the returned string back into color2k.
 
 ```js
 adjustHue('red', 180); // 'hsla(180, 100%, 50%, 1)'
+adjustHue('red', -120); // 'hsla(240, 100%, 50%, 1)'
 ```
 
 #### Parameters
