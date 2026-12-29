@@ -84,14 +84,14 @@ You have a brand color. You need its hover state, a faded version for the focus 
 ### What it costs
 
 <!-- SIZES-START -->
-All 25 exports together are **2.48 kB**, minified and gzipped. Import one and this is what lands in your bundle:
+All 25 exports together are **2.46 kB**, minified and gzipped. Import one and this is what lands in your bundle:
 
 | Import | Alone | Import | Alone | Import | Alone |
 | --- | --- | --- | --- | --- | --- |
-| `getScale` | 1.70 kB | `mix` | 1.63 kB | `transparentize` | 1.53 kB |
-| `complement` | 1.69 kB | `getContrast` | 1.58 kB | `toRgba` | 1.52 kB |
-| `lighten` | 1.68 kB | `invert` | 1.58 kB | `parseToRgba` | 1.46 kB |
-| `saturate` | 1.68 kB | `parseToHsla` | 1.58 kB | `hsla` | 312 B |
+| `complement` | 1.69 kB | `mix` | 1.61 kB | `transparentize` | 1.53 kB |
+| `lighten` | 1.68 kB | `getContrast` | 1.58 kB | `toRgba` | 1.52 kB |
+| `saturate` | 1.68 kB | `invert` | 1.58 kB | `parseToRgba` | 1.46 kB |
+| `getScale` | 1.67 kB | `parseToHsla` | 1.58 kB | `hsla` | 312 B |
 | `desaturate` | 1.67 kB | `readableColor` | 1.58 kB | `rgba` | 283 B |
 | `adjustHue` | 1.67 kB | `readableColorIsBlack` | 1.57 kB | `ColorError` | 249 B |
 | `darken` | 1.67 kB | `getLuminance` | 1.55 kB | `guard` | 227 B |
@@ -517,7 +517,7 @@ steps[2]; // '#97cd60'
 ```
 
 <!-- RESULT: swatches steps -->
-<p><img src="https://raw.githubusercontent.com/ricokahler/color2k/main/docs/readme/color-scales.svg" width="667" alt="#2ec4b6; #62c98b; #97cd60; #cbd235; #ffd60a; #ffaf1e; #ff8933; #ff6248; #ff3b5c" /></p>
+<p><img src="https://raw.githubusercontent.com/ricokahler/color2k/main/docs/readme/color-scales.svg" width="667" alt="#2ec4b6; #62c98b; #97cd60; #cbd235; #ffd60a; #ffaf1f; #ff8933; #ff6248; #ff3b5c" /></p>
 <!-- RESULT-END -->
 
 ### Tints and shades

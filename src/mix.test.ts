@@ -11,6 +11,10 @@ test('preserve endpoint colors with unequal alpha', () => {
   expect(mix('rgba(255, 0, 0, 0.5)', 'blue', 0)).toBe('rgba(255, 0, 0, 0.5)');
 });
 
+test('round exact channel midpoints the same way as rgba', () => {
+  expect(mix('#222', '#cbcbcb', 0.5)).toBe('rgba(119, 119, 119, 1)');
+});
+
 test('mix red with white', () => {
   expect(mix('red', 'white', 0.5)).toMatchInlineSnapshot(
     `"rgba(255, 128, 128, 1)"`
