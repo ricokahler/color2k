@@ -114,15 +114,8 @@ const r = (str: string, amount: number) =>
     .map(() => str)
     .join('');
 
-// The `PURE` comments let bundlers drop these when nothing uses the parser.
-const reducedHexRegex = /* #__PURE__ */ new RegExp(
-  `^#${r('([a-f0-9])', 3)}([a-f0-9])?$`,
-  'i'
-);
-const hexRegex = /* #__PURE__ */ new RegExp(
-  `^#${r('([a-f0-9]{2})', 3)}([a-f0-9]{2})?$`,
-  'i'
-);
+const reducedHexRegex = new RegExp(`^#${r('([a-f0-9])', 3)}([a-f0-9])?$`, 'i');
+const hexRegex = new RegExp(`^#${r('([a-f0-9]{2})', 3)}([a-f0-9]{2})?$`, 'i');
 // A number such as `1`, `1.5`, `1.` or `.5`.
 const number = '(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
 // Commas or spaces go between channels, and a comma or slash before the alpha.
@@ -134,14 +127,8 @@ const colorRegex = (first: string, next: string) =>
     )}(?:\\s*[,/]\\s*(${number}%?))?\\s*\\)$`,
     'i'
   );
-const rgbaRegex = /* #__PURE__ */ colorRegex(
-  'rgba?\\(\\s*(\\d+)',
-  '(\\d+)'
-);
-const hslaRegex = /* #__PURE__ */ colorRegex(
-  `hsla?\\(\\s*(${number})(?:deg)?`,
-  `(${number})%`
-);
+const rgbaRegex = colorRegex('rgba?\\(\\s*(\\d+)', '(\\d+)');
+const hslaRegex = colorRegex(`hsla?\\(\\s*(${number})(?:deg)?`, `(${number})%`);
 const namedColorRegex = /^[a-z]+$/i;
 
 // Reads an alpha as a decimal or a percentage. A color without one is opaque.
