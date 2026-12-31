@@ -369,6 +369,49 @@ describe('parseToRgb', () => {
     expect(parseToRgba(color)).toEqual(channels);
   });
 
+  it.each([
+    ['rgb(255 235 235)', [255, 235, 235, 1]],
+    ['rgb(255 235 235 / .18)', [255, 235, 235, 0.18]],
+    ['rgba(255 0 0 / 50%)', [255, 0, 0, 0.5]],
+    ['rgb( 1  2\t3/0.5 )', [1, 2, 3, 0.5]],
+    ['hsl(120 100% 50%)', [0, 255, 0, 1]],
+    ['hsl(120deg 100% 50% / 0.25)', [0, 255, 0, 0.25]],
+    ['HSLA(240.5DEG 100% 50.5% / 25%)', [5, 3, 255, 0.25]],
+    ['hsla(120deg, 100%, 50%, 0.5)', [0, 255, 0, 0.5]],
+  ])('parses %s', (color, channels) => {
+    expect(parseToRgba(color)).toEqual(channels);
+  });
+
+  it('reads the same color with commas or spaces', () => {
+    expect(parseToRgba('rgb(13 110 253 / 0.4)')).toEqual(
+      parseToRgba('rgba(13, 110, 253, 0.4)')
+    );
+    expect(parseToRgba('hsl(210.5 16.4% 13.2% / 40%)')).toEqual(
+      parseToRgba('hsla(210.5, 16.4%, 13.2%, 40%)')
+    );
+  });
+
+  it.each([
+    'rgb(123)',
+    'rgb(1 23)',
+    'rgb(1 2 3 4)',
+    'rgb(1 2 3 /)',
+    'rgb(1 2 3 / / 1)',
+    'rgb(1,, 2, 3)',
+    'rgb(1, 2, 3,)',
+    'rgb(1/2/3)',
+    'rgb(1 2 3 / 1 deg)',
+    'rgb(1deg 2 3)',
+    'rgb (1 2 3)',
+    'hsl(120 100 50)',
+    'hsl(120deg100% 50%)',
+    'hsl(120 deg 100% 50%)',
+    'hsl(120 101% 50%)',
+    'hsl(0.5turn 100% 50%)',
+  ])('throws for %s', (color) => {
+    expect(() => parseToRgba(color)).toThrow(ColorError);
+  });
+
   it('throws an error if an invalid color string is provided', () => {
     expect(() => {
       parseToRgba('(174,67,255)');
