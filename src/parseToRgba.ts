@@ -4,8 +4,8 @@ import ColorError from './ColorError';
 /**
  * Parses a color into red, green, blue, and alpha channel values.
  *
- * Reads hex (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), comma-separated
- * `rgb()`, `rgba()`, `hsl()` and `hsla()`, CSS named colors, and
+ * Reads hex (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), `rgb()`, `rgba()`,
+ * `hsl()` and `hsla()` with commas or spaces, CSS named colors, and
  * `transparent`.
  *
  * This is a lenient parser, not a validator. Most strings in none of these
@@ -17,7 +17,7 @@ import ColorError from './ColorError';
  *
  * ```js
  * parseToRgba('rgba(255, 0, 0, 0.5)'); // [255, 0, 0, 0.5]
- * parseToRgba('rgba(255, 0, 0, 50%)'); // [255, 0, 0, 0.5]
+ * parseToRgba('rgb(255 0 0 / 50%)'); // [255, 0, 0, 0.5]
  * ```
  *
  * @param color The input color.
@@ -114,17 +114,34 @@ const r = (str: string, amount: number) =>
     .map(() => str)
     .join('');
 
-const reducedHexRegex = new RegExp(`^#${r('([a-f0-9])', 3)}([a-f0-9])?$`, 'i');
-const hexRegex = new RegExp(`^#${r('([a-f0-9]{2})', 3)}([a-f0-9]{2})?$`, 'i');
-const rgbaRegex = new RegExp(
-  `^rgba?\\(\\s*(\\d+)\\s*${r(
-    ',\\s*(\\d+)\\s*',
-    2
-  )}(?:,\\s*((?:\\d+\\.?\\d*|\\.\\d+)%?))?\\s*\\)$`,
+// The `PURE` comments let bundlers drop these when nothing uses the parser.
+const reducedHexRegex = /* #__PURE__ */ new RegExp(
+  `^#${r('([a-f0-9])', 3)}([a-f0-9])?$`,
   'i'
 );
-const hslaRegex =
-  /^hsla?\(\s*(\d+\.?\d*|\.\d+)\s*,\s*(\d+\.?\d*|\.\d+)%\s*,\s*(\d+\.?\d*|\.\d+)%(?:\s*,\s*((?:\d+\.?\d*|\.\d+)%?))?\s*\)$/i;
+const hexRegex = /* #__PURE__ */ new RegExp(
+  `^#${r('([a-f0-9]{2})', 3)}([a-f0-9]{2})?$`,
+  'i'
+);
+// A number such as `1`, `1.5`, `1.` or `.5`.
+const number = '(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
+// Commas or spaces go between channels, and a comma or slash before the alpha.
+const colorRegex = (first: string, next: string) =>
+  new RegExp(
+    `^${first}${r(
+      `(?:\\s*,\\s*|\\s+)${next}`,
+      2
+    )}(?:\\s*[,/]\\s*(${number}%?))?\\s*\\)$`,
+    'i'
+  );
+const rgbaRegex = /* #__PURE__ */ colorRegex(
+  'rgba?\\(\\s*(\\d+)',
+  '(\\d+)'
+);
+const hslaRegex = /* #__PURE__ */ colorRegex(
+  `hsla?\\(\\s*(${number})(?:deg)?`,
+  `(${number})%`
+);
 const namedColorRegex = /^[a-z]+$/i;
 
 // Reads an alpha as a decimal or a percentage. A color without one is opaque.

@@ -616,7 +616,7 @@ const bodies: { [name: string]: Body } = {
               [
                 { value: 'not-a-color', label: 'not-a-color' },
                 { value: '#12345', label: '#12345' },
-                { value: 'rgb(13 110 253)', label: 'rgb(13 110 253)' },
+                { value: 'rgb(5%, 43%, 99%)', label: 'rgb(5%, 43%, 99%)' },
                 { value: 'oklch(70% 0.2 30)', label: 'oklch(70% 0.2 30)' },
                 { value: 'tomato', label: 'tomato' },
               ],
