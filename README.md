@@ -517,7 +517,7 @@ steps[2]; // '#97cd60'
 ```
 
 <!-- RESULT: swatches steps -->
-<p><img src="https://raw.githubusercontent.com/ricokahler/color2k/main/docs/readme/color-scales.svg" width="667" alt="#2ec4b6; #62c98b; #97cd60; #cbd235; #ffd60a; #ffaf1e; #ff8933; #ff6248; #ff3b5c" /></p>
+<p><img src="https://raw.githubusercontent.com/ricokahler/color2k/main/docs/readme/color-scales.svg" width="667" alt="#2ec4b6; #62c98b; #97cd60; #cbd235; #ffd60a; #ffaf1f; #ff8933; #ff6248; #ff3b5c" /></p>
 <!-- RESULT-END -->
 
 ### Tints and shades
@@ -820,6 +820,8 @@ Thanks to everyone who has pitched in:
 - [@bombillazo](https://github.com/bombillazo) asked for `invert` ([#449](https://github.com/ricokahler/color2k/issues/449)) and co-wrote it ([#575](https://github.com/ricokahler/color2k/pull/575)).
 - [@okikio](https://github.com/okikio) (Okiki Ojo) updated the bundlejs.com links ([#429](https://github.com/ricokahler/color2k/pull/429)).
 - [@JohnAdib](https://github.com/JohnAdib) taught the parser to read a percentage alpha ([#579](https://github.com/ricokahler/color2k/pull/579), shipped in [#584](https://github.com/ricokahler/color2k/pull/584)).
+- [@404rez](https://github.com/404rez) found and fixed a rounding error in `mix` and `getScale` ([#581](https://github.com/ricokahler/color2k/pull/581), shipped in [#583](https://github.com/ricokahler/color2k/pull/583)).
+- Novolokov added the `background` argument to `hasBadContrast` ([#405](https://github.com/ricokahler/color2k/pull/405)).
 
 See everyone on the [contributors graph](https://github.com/ricokahler/color2k/graphs/contributors).
 

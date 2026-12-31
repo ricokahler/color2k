@@ -29,7 +29,7 @@ test('white, black', () => {
   expect(scale(0.6)).toMatchInlineSnapshot(`"rgba(102, 102, 102, 1)"`);
   expect(scale(0.7)).toMatchInlineSnapshot(`"rgba(77, 77, 77, 1)"`);
   expect(scale(0.8)).toMatchInlineSnapshot(`"rgba(51, 51, 51, 1)"`);
-  expect(scale(0.9)).toMatchInlineSnapshot(`"rgba(25, 25, 25, 1)"`);
+  expect(scale(0.9)).toMatchInlineSnapshot(`"rgba(26, 26, 26, 1)"`);
   expect(scale(1)).toMatchInlineSnapshot(`"rgba(0, 0, 0, 1)"`);
 });
 
@@ -107,6 +107,14 @@ test('out of bounds', () => {
 
   expect(scale(-1)).toMatchInlineSnapshot(`"rgba(255, 255, 255, 1)"`);
   expect(scale(100)).toMatchInlineSnapshot(`"rgba(0, 0, 0, 1)"`);
+});
+
+test('rounds an exact half up', () => {
+  const scale = getScale('#222', '#cbcbcb', '#222');
+
+  // Both sides are halfway between 34 and 203, which is 118.5.
+  expect(scale(0.25)).toBe('rgba(119, 119, 119, 1)');
+  expect(scale(0.75)).toBe('rgba(119, 119, 119, 1)');
 });
 
 test('a single color always returns that color', () => {
