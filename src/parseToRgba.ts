@@ -11,11 +11,13 @@ import ColorError from './ColorError';
  * This is a lenient parser, not a validator. Most strings in none of these
  * forms throw a `ColorError`, but not all: color names are matched by hash,
  * so about 3% of made-up, letters-only names are read as some color instead.
- * The numbers in `rgb()` and the alpha value are returned as written, without
- * clamping: `rgb(999, 0, 0)` gives `[999, 0, 0, 1]`.
+ * An alpha can be a decimal or a percentage, so `50%` gives `0.5`. The numbers
+ * in `rgb()` and the alpha value are not clamped: `rgb(999, 0, 0)` gives
+ * `[999, 0, 0, 1]`.
  *
  * ```js
  * parseToRgba('rgba(255, 0, 0, 0.5)'); // [255, 0, 0, 0.5]
+ * parseToRgba('rgba(255, 0, 0, 50%)'); // [255, 0, 0, 0.5]
  * ```
  *
  * @param color The input color.
@@ -70,16 +72,16 @@ function parseToRgba(color: string): [number, number, number, number] {
     const arr = Array.from(rgbaMatch).slice(1);
     return [
       ...arr.slice(0, 3).map((x) => parseInt(x, 10)),
-      parseFloat(arr[3] || '1'),
+      parseAlpha(arr[3]),
     ] as [number, number, number, number];
   }
 
   const hslaMatch = hslaRegex.exec(input);
   if (hslaMatch) {
-    const [h, s, l, a] = Array.from(hslaMatch).slice(1).map(parseFloat);
+    const [h, s, l] = Array.from(hslaMatch).slice(1, 4).map(parseFloat);
     if (guard(0, 100, s) !== s) throw new ColorError(color);
     if (guard(0, 100, l) !== l) throw new ColorError(color);
-    return [...hslToRgb(h, s, l), Number.isNaN(a) ? 1 : a] as [
+    return [...hslToRgb(h, s, l), parseAlpha(hslaMatch[4])] as [
       number,
       number,
       number,
@@ -118,12 +120,16 @@ const rgbaRegex = new RegExp(
   `^rgba?\\(\\s*(\\d+)\\s*${r(
     ',\\s*(\\d+)\\s*',
     2
-  )}(?:,\\s*(\\d+\\.?\\d*|\\.\\d+))?\\s*\\)$`,
+  )}(?:,\\s*((?:\\d+\\.?\\d*|\\.\\d+)%?))?\\s*\\)$`,
   'i'
 );
 const hslaRegex =
-  /^hsla?\(\s*(\d+\.?\d*|\.\d+)\s*,\s*(\d+\.?\d*|\.\d+)%\s*,\s*(\d+\.?\d*|\.\d+)%(?:\s*,\s*(\d+\.?\d*|\.\d+))?\s*\)$/i;
+  /^hsla?\(\s*(\d+\.?\d*|\.\d+)\s*,\s*(\d+\.?\d*|\.\d+)%\s*,\s*(\d+\.?\d*|\.\d+)%(?:\s*,\s*((?:\d+\.?\d*|\.\d+)%?))?\s*\)$/i;
 const namedColorRegex = /^[a-z]+$/i;
+
+// Reads an alpha as a decimal or a percentage. A color without one is opaque.
+const parseAlpha = (alpha = '1'): number =>
+  parseFloat(alpha) / (/%/.test(alpha) ? 100 : 1);
 
 const roundColor = (color: number): number => {
   return Math.round(color * 255);

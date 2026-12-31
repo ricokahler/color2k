@@ -84,19 +84,19 @@ You have a brand color. You need its hover state, a faded version for the focus 
 ### What it costs
 
 <!-- SIZES-START -->
-All 25 exports together are **2.48 kB**, minified and gzipped. Import one and this is what lands in your bundle:
+All 25 exports together are **2.50 kB**, minified and gzipped. Import one and this is what lands in your bundle:
 
 | Import | Alone | Import | Alone | Import | Alone |
 | --- | --- | --- | --- | --- | --- |
-| `getScale` | 1.70 kB | `mix` | 1.63 kB | `transparentize` | 1.53 kB |
-| `complement` | 1.69 kB | `getContrast` | 1.58 kB | `toRgba` | 1.52 kB |
-| `lighten` | 1.68 kB | `invert` | 1.58 kB | `parseToRgba` | 1.46 kB |
-| `saturate` | 1.68 kB | `parseToHsla` | 1.58 kB | `hsla` | 312 B |
-| `desaturate` | 1.67 kB | `readableColor` | 1.58 kB | `rgba` | 283 B |
-| `adjustHue` | 1.67 kB | `readableColorIsBlack` | 1.57 kB | `ColorError` | 249 B |
-| `darken` | 1.67 kB | `getLuminance` | 1.55 kB | `guard` | 227 B |
-| `toHsla` | 1.66 kB | `opacify` | 1.54 kB |  |  |
-| `hasBadContrast` | 1.65 kB | `toHex` | 1.54 kB |  |  |
+| `getScale` | 1.72 kB | `mix` | 1.65 kB | `transparentize` | 1.56 kB |
+| `complement` | 1.71 kB | `invert` | 1.61 kB | `toRgba` | 1.54 kB |
+| `saturate` | 1.70 kB | `getContrast` | 1.60 kB | `parseToRgba` | 1.48 kB |
+| `lighten` | 1.70 kB | `parseToHsla` | 1.60 kB | `hsla` | 318 B |
+| `adjustHue` | 1.69 kB | `readableColor` | 1.60 kB | `rgba` | 288 B |
+| `desaturate` | 1.69 kB | `readableColorIsBlack` | 1.59 kB | `ColorError` | 254 B |
+| `darken` | 1.69 kB | `getLuminance` | 1.57 kB | `guard` | 233 B |
+| `toHsla` | 1.68 kB | `opacify` | 1.57 kB |  |  |
+| `hasBadContrast` | 1.67 kB | `toHex` | 1.56 kB |  |  |
 
 The parser is about 1.5 kB and nearly every function needs it. So the first import costs the most, and each one after it adds very little. `scripts/sizes.js` measures these with Rollup, Terser and gzip, and CI fails if they change without the table.
 <!-- SIZES-END -->
@@ -724,8 +724,8 @@ color2k works in sRGB and reads the color syntax every browser has understood fo
 | Input | Examples |
 | --- | --- |
 | Hex | `#f00`, `#f008`, `#ff0000`, `#ff000080` |
-| `rgb()` and `rgba()` with commas | `rgb(255, 0, 0)`, `rgba(255, 0, 0, 0.5)` |
-| `hsl()` and `hsla()` with commas | `hsl(0, 100%, 50%)`, `hsla(0, 100%, 50%, 0.5)` |
+| `rgb()` and `rgba()` with commas | `rgb(255, 0, 0)`, `rgba(255, 0, 0, 0.5)`, `rgba(255, 0, 0, 50%)` |
+| `hsl()` and `hsla()` with commas | `hsl(0, 100%, 50%)`, `hsla(0, 100%, 50%, 0.5)`, `hsla(0, 100%, 50%, 50%)` |
 | Named colors, in any letter case | `red`, `rebeccapurple`, `PapayaWhip` |
 | `transparent` | `transparent` |
 
@@ -743,7 +743,7 @@ When the input is a well-formed color, you can pass these strings back in, so wr
 Not supported yet:
 
 - Space-separated syntax such as `rgb(255 0 0 / 50%)` and `hsl(0deg 100% 50%)`.
-- Percentages for alpha or for `rgb()` channels, such as `rgba(255, 0, 0, 50%)`.
+- Percentages for `rgb()` channels, such as `rgb(100%, 0%, 0%)`.
 - `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()` and `color()`.
 
 ### Known edges
@@ -773,7 +773,7 @@ Both are built from this README and the JSDoc in `src`. The same JSDoc ships in 
 - `mix(color1, color2, weight)`: weight 0 gives `color1` and weight 1 gives `color2`, always as an `rgba()` string.
 - `getScale('red', 'yellow', 'green')` takes colors as separate arguments, not an array, and returns a function, not a color: call it with a number from 0 to 1.
 - `readableColor(background)` returns `'#000'` or `'#fff'`. `hasBadContrast(color, standard = 'aa', background = '#fff')` returns `true` when contrast is too low.
-- A string color2k can't parse throws a `ColorError`. Space-separated `rgb(0 0 0 / 50%)`, percentage alpha, `oklch()`, `lab()` and `color()` are not supported.
+- A string color2k can't parse throws a `ColorError`. Space-separated `rgb(0 0 0 / 50%)`, percentages for `rgb()` channels, `oklch()`, `lab()` and `color()` are not supported.
 - Parsing is loose and is not validation: `rgb(999, 0, 0)` is accepted as written and not clamped, and about 3% of made-up color names parse as some color. Validate user input yourself before passing it in (`CSS.supports` is not equivalent: it accepts forms color2k rejects).
 - `getContrast`, `hasBadContrast` and `readableColor` ignore alpha. Flatten a see-through color onto its background before measuring.
 - `adjustHue` does not wrap hues below 0. If the color's hue plus the degrees is negative (`adjustHue('red', -120)`), the result is `hsla(-120, ...)`, which color2k throws on if you pass it back in (a known bug). Add 360 to a negative angle to avoid it.
@@ -782,7 +782,7 @@ Both are built from this README and the JSDoc in `src`. The same JSDoc ships in 
 
 ## How it stays small
 
-color2k is boring on purpose. Each function takes a string and returns a string. There is nothing to configure and nothing to chain. The one clever thing in here is the packed table of color names, which costs 561 bytes. The rest is plain code written with care, so you can drop it into anything.
+color2k is boring on purpose. Each function takes a string and returns a string. There is nothing to configure and nothing to chain. The one clever thing in here is the packed table of color names, which costs 562 bytes. The rest is plain code written with care, so you can drop it into anything.
 
 - **It does less.** color2k has the color functions apps use every day, in sRGB, and stops there.
 - **Two output formats.** Results come back as `rgba()` or `hsla()` strings, which every browser reads, and `toHex` covers the rest. That skips the code other libraries spend on optional alpha channels and extra color models.
@@ -819,6 +819,7 @@ Thanks to everyone who has pitched in:
 - [@diondiondion](https://github.com/diondiondion) improved the documentation ([#245](https://github.com/ricokahler/color2k/pull/245)).
 - [@bombillazo](https://github.com/bombillazo) asked for `invert` ([#449](https://github.com/ricokahler/color2k/issues/449)) and co-wrote it ([#575](https://github.com/ricokahler/color2k/pull/575)).
 - [@okikio](https://github.com/okikio) (Okiki Ojo) updated the bundlejs.com links ([#429](https://github.com/ricokahler/color2k/pull/429)).
+- [@JohnAdib](https://github.com/JohnAdib) taught the parser to read a percentage alpha ([#579](https://github.com/ricokahler/color2k/pull/579), shipped in [#584](https://github.com/ricokahler/color2k/pull/584)).
 
 See everyone on the [contributors graph](https://github.com/ricokahler/color2k/graphs/contributors).
 
@@ -1326,11 +1327,13 @@ Reads hex (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), comma-separated
 This is a lenient parser, not a validator. Most strings in none of these
 forms throw a `ColorError`, but not all: color names are matched by hash,
 so about 3% of made-up, letters-only names are read as some color instead.
-The numbers in `rgb()` and the alpha value are returned as written, without
-clamping: `rgb(999, 0, 0)` gives `[999, 0, 0, 1]`.
+An alpha can be a decimal or a percentage, so `50%` gives `0.5`. The numbers
+in `rgb()` and the alpha value are not clamped: `rgb(999, 0, 0)` gives
+`[999, 0, 0, 1]`.
 
 ```js
 parseToRgba('rgba(255, 0, 0, 0.5)'); // [255, 0, 0, 0.5]
+parseToRgba('rgba(255, 0, 0, 50%)'); // [255, 0, 0, 0.5]
 ```
 
 #### Parameters
