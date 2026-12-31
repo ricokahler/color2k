@@ -91,10 +91,10 @@ All 25 exports together are **2.51 kB**, minified and gzipped. Import one and th
 | `getScale` | 1.73 kB | `mix` | 1.66 kB | `transparentize` | 1.57 kB |
 | `complement` | 1.72 kB | `getContrast` | 1.62 kB | `toRgba` | 1.56 kB |
 | `saturate` | 1.72 kB | `parseToHsla` | 1.62 kB | `parseToRgba` | 1.50 kB |
-| `lighten` | 1.72 kB | `invert` | 1.62 kB | `hsla` | 239 B |
-| `desaturate` | 1.71 kB | `readableColor` | 1.61 kB | `rgba` | 207 B |
-| `adjustHue` | 1.71 kB | `readableColorIsBlack` | 1.61 kB | `ColorError` | 170 B |
-| `darken` | 1.70 kB | `getLuminance` | 1.59 kB | `guard` | 149 B |
+| `lighten` | 1.72 kB | `invert` | 1.62 kB | `hsla` | 376 B |
+| `desaturate` | 1.71 kB | `readableColor` | 1.61 kB | `rgba` | 346 B |
+| `adjustHue` | 1.71 kB | `readableColorIsBlack` | 1.61 kB | `ColorError` | 310 B |
+| `darken` | 1.70 kB | `getLuminance` | 1.59 kB | `guard` | 290 B |
 | `toHsla` | 1.69 kB | `opacify` | 1.58 kB |  |  |
 | `hasBadContrast` | 1.68 kB | `toHex` | 1.57 kB |  |  |
 
